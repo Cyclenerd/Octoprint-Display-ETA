@@ -1,4 +1,3 @@
-# coding=utf-8
 import octoprint.plugin
 from octoprint.util import RepeatedTimer
 
@@ -328,7 +327,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
 
 __plugin_name__ = "Octoprint Display ETA"
 __plugin_implementation__ = DisplayETAPlugin()
-__plugin_pythoncompat__ = ">=2.7,<4"
+__plugin_pythoncompat__ = ">=3.9,<4"
 
 __plugin_hooks__ = {
     "octoprint.plugin.softwareupdate.check_config": __plugin_implementation__.get_update_information
