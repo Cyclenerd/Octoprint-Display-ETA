@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-Display-ETA"
-version = "2.2.1"
+version = "2.2.2"
 description = "Display finish time (ETA) for current print."
 authors = [
     {name = "Alex Verrico", email = "contact@alexverrico.com"}

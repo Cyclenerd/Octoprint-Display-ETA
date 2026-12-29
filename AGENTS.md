@@ -7,6 +7,7 @@ Guidance for coding agents working in `Cyclenerd/Octoprint-Display-ETA`.
 This repository is a maintained fork of `AlexVerrico/Octoprint-Display-ETA`. It is an OctoPrint plugin (`display_eta`) that calculates and displays the estimated finish time (ETA) for the current print in the OctoPrint Web UI and optionally on the printer LCD via `M117` commands.
 
 - **Default branch:** `master`
+- **OctoPrint requirement:** `2.x`
 - **Python requirement:** `>=3.9,<4`
 - **License:** AGPLv3
 
@@ -28,7 +29,7 @@ This repository is a maintained fork of `AlexVerrico/Octoprint-Display-ETA`. It 
 - **Logging:** Use OctoPrint's injected `self._logger` rather than creating a custom `logging.getLogger(...)` instance.
 - **Settings:** Every setting read via `self._settings.get(...)` or bound in `display_eta_settings.jinja2` must have a default value in `get_settings_defaults()`.
 - **Templates:** Variables returned by `get_template_vars()` are exposed in Jinja2 as `plugin_display_eta_<key>`. Escape interpolated values (e.g., `{{ plugin_display_eta_version|escape }}`). Keep settings controls inside `<form class="form-horizontal">`.
-- **Frontend JS:** Only declare ViewModel dependencies in `OCTOPRINT_VIEWMODELS` that `ETAModel` actually uses, and keep `parameters` indices aligned with the `dependencies` list.
+- **Frontend JS:** Keep `"printerStateViewModel"` in `ETAModel`'s `dependencies` (even though it is not accessed via `parameters`) so OctoPrint binds `#state_wrapper` and initializes `.progress` before `ETAModel.onBeforeBinding` inserts and binds `#ETA_string`. Keep `parameters` indices aligned with `dependencies` for any injected arguments.
 
 ## Validation Commands
 

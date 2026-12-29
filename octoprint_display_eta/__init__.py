@@ -125,6 +125,9 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             version=self._plugin_version
         )
 
+    def is_template_autoescaped(self):
+        return True
+
     ########################
     # ProgressPlugin Mixin #
     ########################
@@ -180,6 +183,9 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     #########################
     # SimpleApiPlugin Mixin #
     #########################
+    def is_api_protected(self):
+        return True
+
     # Function to return a list of commands that we accept through the POST endpoint of the API for this plugin
     def get_api_commands(self):
         return dict(

@@ -29,7 +29,7 @@ featuredimage: /assets/img/plugins/display_eta/screenshot.png
 compatibility:
 
   octoprint:
-  - 1.3.6
+  - 2.0.0
 
   os:
   - linux
