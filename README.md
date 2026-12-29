@@ -1,9 +1,9 @@
-# OctoPrint-Display-Print-ETA
+# OctoPrint-Display-ETA
 
 > [!NOTE]
-> This repository is a maintained fork of [AlexVerrico/Octoprint-Display-ETA](https://github.com/AlexVerrico/Octoprint-Display-ETA), as the original repository seems no longer maintained.
+> This repository is a maintained fork of [AlexVerrico/Octoprint-Display-ETA](https://github.com/AlexVerrico/Octoprint-Display-ETA), as the original repository seems to be no longer maintained.
 
-Display the finish time of the current print as estimated by Octoprint. The day of finish is displayed only when the current print will not finish today.
+Display the finish time of the current print as estimated by OctoPrint. The day of finish is displayed only when the current print will not finish today.
 You can configure if you want to display the ETA on the printer, as well as if you want to use 12HR or 24HR time.
 If this plugin causes your printer to report errors, try enabling the option "remove all colons"
 
@@ -15,7 +15,7 @@ Install manually via the bundled [Plugin Manager](https://docs.octoprint.org/en/
 
     https://github.com/Cyclenerd/Octoprint-Display-ETA/archive/master.zip
 
-Some users have reported that the ETA is extremely innacurate, please try installing [Print Time Genius](https://plugins.octoprint.org/plugins/PrintTimeGenius/) before opening a new issue.
+Some users have reported that the ETA is extremely inaccurate, please try installing [Print Time Genius](https://plugins.octoprint.org/plugins/PrintTimeGenius/) before opening a new issue.
 You must have the time zone configured on the host, otherwise you will see the time in UTC.
 In Debian, use the following command to set time zone:
 ```bash
@@ -32,7 +32,7 @@ then follow the wizard.
 
 ## API
 The API endpoint is `/api/plugin/display_eta`<br/>
-For general API information see the [Octoprint Docs](https://docs.octoprint.org/en/1.6.1/api/general.html). <br/>
+For general API information see the [OctoPrint Docs](https://docs.octoprint.org/en/1.6.1/api/general.html). <br/>
 For GET requests, the parameters should be included as query parameters<br/>
 For POST requests the parameters should be included as a JSON dictionary<br/>
 The endpoint requires that the parameter "command" be sent with all requests.<br/>

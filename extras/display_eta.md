@@ -49,4 +49,4 @@ Display estimated time of finish for current print (Estimated Time of Arrival). 
 
 
 You must have the time zone configured on the host, otherwise you will see the time in UTC.
-In Debian the following commands are made "sudo dpkg-reconfigure tzdata", then follow the wizard.
+In Debian, use the following command: `sudo dpkg-reconfigure tzdata`, then follow the wizard.

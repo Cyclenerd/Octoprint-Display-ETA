@@ -19,7 +19,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     #######################
     # StartupPlugin Mixin #
     #######################
-    # Function to run after Octoprint starts, used to initialise variables
+    # Function to run after OctoPrint starts, used to initialise variables
     def on_after_startup(self):
         # Create a string to store the latest ETA
         self.eta_string = "-"
@@ -128,7 +128,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     ########################
     # ProgressPlugin Mixin #
     ########################
-    # Function to be called by Octoprint on print progress
+    # Function to be called by OctoPrint on print progress
     def on_print_progress(self, storage, path, progress):
         self._logger.debug('on_print_progress called')
         # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
@@ -138,7 +138,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     ############################
     # EventHandlerPlugin Mixin #
     ############################
-    # Fucntion to be called by Octoprint when an event occurs
+    # Function to be called by OctoPrint when an event occurs
     def on_event(self, event, payload):
         self._logger.debug('event is {}'.format(event))
         # Check if the event is PrintStarted or PrintResumed
@@ -187,7 +187,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             update_eta=[]
         )
 
-    # Function for Octoprint to call when a request is sent to the POST endpoint of the API for this plugin
+    # Function for OctoPrint to call when a request is sent to the POST endpoint of the API for this plugin
     def on_api_command(self, command, data):
         # If the command sent to the API is current_eta
         if command == 'current_eta':
@@ -202,13 +202,13 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             # Return the old eta_string and the newly calculated eta_string
             return flask.jsonify({'eta': self.eta_string, 'old_eta': old_eta}), 200
 
-    # Function for Octoprint to call when a request is sent to the GET endpoint of the API for this plugin
+    # Function for OctoPrint to call when a request is sent to the GET endpoint of the API for this plugin
     def on_api_get(self, request):
         # Check if the request includes the command parameter
         if 'command' not in request.values:
             # If the command parameter is not present, return an error
             return "Error, please include the command parameter", 400
-        # Create a list of command that we accept
+        # Create a list of commands that we accept
         recognised_commands = ['current_eta', 'update_eta']
         # Store the value of the command parameter
         command = request.values['command']
@@ -216,7 +216,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         if command not in recognised_commands:
             # If the command isn't supported, return an error
             return "Error, unrecognised command", 400
-        # If the command sent ot the API is current_eta
+        # If the command sent to the API is current_eta
         if command == 'current_eta':
             # Return the current eta_string
             return flask.jsonify({'eta': self.eta_string}), 200
@@ -232,7 +232,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     #####################
     # AssetPlugin Mixin #
     #####################
-    # Function to tell Octoprint what assets we need loaded in the Web UI
+    # Function to tell OctoPrint what assets we need loaded in the Web UI
     def get_assets(self):
         return {
             "js": ["js/display_eta.js"]
@@ -264,7 +264,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         current_time = datetime.today()
         # Add the time left for the current print to the current time and date
         finish_time = current_time + timedelta(0, time_left)
-        # Format the time according to the users choice (either 12hr / 24hr time or custom time string)
+        # Format the time according to the user's choice (either 12hr / 24hr time or custom time string)
         strtime = format_datetime(finish_time, format=self.CustomTimeFormat, locale=self._settings.get(['locale']))
         self._logger.debug('strtime = ' + strtime)
         # Create an empty string to store the finish date for the print
@@ -284,11 +284,11 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         # Join strtime and strdate and store it as eta_string
         self.eta_string = strtime + strdate
         if do_update_eta is True:
-            # Push the ETA to the Web UI and printer LCD(If enabled)
+            # Push the ETA to the Web UI and printer LCD (if enabled)
             self.update_eta()
         return
 
-    # Function to push the current ETA to the Web UI and printer LCD (If enabled)
+    # Function to push the current ETA to the Web UI and printer LCD (if enabled)
     def update_eta(self):
         # Send the current ETA to the Web UI
         self._plugin_manager.send_plugin_message(self._identifier, dict(eta_string=self.eta_string))
@@ -303,7 +303,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
                 self._printer.commands("M117 {}".format(self.eta_string))
         return
 
-    # Function to tell Octoprint how to update the plugin
+    # Function to tell OctoPrint how to update the plugin
     def get_update_information(self):
         return dict(
             display_eta=dict(
@@ -318,7 +318,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         )
 
 
-__plugin_name__ = "Octoprint Display ETA"
+__plugin_name__ = "OctoPrint Display ETA"
 __plugin_implementation__ = DisplayETAPlugin()
 __plugin_pythoncompat__ = ">=3.9,<4"
 

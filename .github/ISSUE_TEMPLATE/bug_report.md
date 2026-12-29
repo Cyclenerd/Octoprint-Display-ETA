@@ -24,9 +24,9 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Environment information:**
- - Octoprint Version: [eg. 1.4.0]
- - Browser: [e.g. chrome, safari]
- - Python Version: [eg. Python 3.8]
+ - OctoPrint Version: [e.g. 1.10.0]
+ - Browser: [e.g. Chrome, Safari]
+ - Python Version: [e.g. Python 3.12]
 
 **Additional context**
 Add any other context about the problem here.
