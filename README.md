@@ -7,7 +7,10 @@ Display the finish time of the current print as estimated by OctoPrint. The day 
 You can configure if you want to display the ETA on the printer, as well as if you want to use 12HR or 24HR time.
 If this plugin causes your printer to report errors, try enabling the option "remove all colons"
 
-![alt text](./extras/img/screenshot.png)
+| OctoPrint | Printer |
+|-----------|---------|
+| ![Screenshot: OctoPrint UI with ETA](./extras/img/screenshot.png) | ![Photo: Prusa i3 MK3 with ETA](./extras/img/printer.png) |
+
 
 ## Setup
 
