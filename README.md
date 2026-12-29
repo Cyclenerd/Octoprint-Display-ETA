@@ -40,13 +40,6 @@ The available commands are:<br/>
 - `current_eta`: No additional parameters, returns a JSON dictionary containing the currently stored ETA for the current print. For example, `{"eta":"02:32:05 PM"}`
 - `update_eta`: No additional parameters, recalculates the ETA then returns a JSON dictionary containing the old ETA and the new ETA for the current print. For example, `{"eta":"02:28:39 PM","old_eta":"02:28:38 PM"}`
 
-## Contributing
-
-Please open Pull Requests against the `master` branch.<br/>
-Please ensure that you follow the style of the code (use spaces not tabs, etc)<br/>
-Please include descriptive comments to assist others to understand your changes<br/>
-Please open an issue to discuss what feature(s) you want to add / bug(s) you want to fix _before_ working on them, as this avoids 2 people submitting a PR for the same feature/bug.
-
 ## Linting
 
 ```bash
