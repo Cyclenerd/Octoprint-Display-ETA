@@ -311,9 +311,9 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
                 displayVersion=self._plugin_version,
                 type="github_release",
                 current=self._plugin_version,
-                user="AlexVerrico",
+                user="Cyclenerd",
                 repo="Octoprint-Display-ETA",
-                pip="https://github.com/AlexVerrico/Octoprint-Display-ETA/archive/{target}.zip"
+                pip="https://github.com/Cyclenerd/Octoprint-Display-ETA/archive/{target}.zip"
             )
         )
 

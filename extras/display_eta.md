@@ -9,9 +9,9 @@ license: AGPLv3
 
 date: 2020-5-7
 
-homepage: https://github.com/AlexVerrico/Octoprint-Display-ETA
-source: https://github.com/AlexVerrico/Octoprint-Display-ETA
-archive: https://github.com/AlexVerrico/Octoprint-Display-ETA/archive/master.zip
+homepage: https://github.com/Cyclenerd/Octoprint-Display-ETA
+source: https://github.com/Cyclenerd/Octoprint-Display-ETA
+archive: https://github.com/Cyclenerd/Octoprint-Display-ETA/archive/master.zip
 
 tags:
 - time
