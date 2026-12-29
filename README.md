@@ -1,5 +1,8 @@
 # OctoPrint-Display-Print-ETA
 
+> [!NOTE]
+> This repository is a maintained fork of [AlexVerrico/Octoprint-Display-ETA](https://github.com/AlexVerrico/Octoprint-Display-ETA), as the original repository seems no longer maintained.
+
 Display the finish time of the current print as estimated by Octoprint. The day of finish is displayed only when the current print will not finish today.
 You can configure if you want to display the ETA on the printer, as well as if you want to use 12HR or 24HR time.
 If this plugin causes your printer to report errors, try enabling the option "remove all colons"
@@ -8,10 +11,9 @@ If this plugin causes your printer to report errors, try enabling the option "re
 
 ## Setup
 
-Install via the bundled [Plugin Manager](https://github.com/foosel/OctoPrint/wiki/Plugin:-Plugin-Manager)
-or manually using this URL:
+Install manually via the bundled [Plugin Manager](https://docs.octoprint.org/en/master/bundledplugins/pluginmanager.html) ("... from URL") using this URL:
 
-    https://github.com/AlexVerrico/Octoprint-Display-ETA/archive/master.zip
+    https://github.com/Cyclenerd/Octoprint-Display-ETA/archive/master.zip
 
 Some users have reported that the ETA is extremely innacurate, please try installing [Print Time Genius](https://plugins.octoprint.org/plugins/PrintTimeGenius/) before opening a new issue.
 You must have the time zone configured on the host, otherwise you will see the time in UTC.
@@ -40,11 +42,10 @@ The available commands are:<br/>
 
 ## Contributing
 
-All Pull Requests **<u>MUST</u>** be made to the devel branch, otherwise they will be ignored.<br/>
+Please open Pull Requests against the `master` branch.<br/>
 Please ensure that you follow the style of the code (use spaces not tabs, etc)<br/>
 Please include descriptive comments to assist others to understand your changes<br/>
-For now, all code must be backwards compatible with Python 2, unless you can provide a _very_ compelling reason to drop Python 2 support.<br/>
-Please open an issue to discuss what you feature(s) you want to add / bug(s) you want to fix _before_ working on them, as this avoids 2 people submitting a PR for the same feature/bug.
+Please open an issue to discuss what feature(s) you want to add / bug(s) you want to fix _before_ working on them, as this avoids 2 people submitting a PR for the same feature/bug.
 
 ## Linting
 
