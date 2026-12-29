@@ -57,6 +57,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         return dict(
             time24hr=False,
             displayOnPrinter=True,
+            m117OnlyWhilstPrinting=False,
             removeColons=False,
             updateInterval=10.0,
             customTimeStringEnable=False,
@@ -114,8 +115,6 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     # Function to inform OctoPrint what parts of the UI we will be binding to
     def get_template_configs(self):
         return [
-            # We bind to the navbar to allow us to manipulate the main Web UI
-            dict(type="navbar", custom_bindings=False),
             # We bind to the settings to allow us to show a settings page to the user
             dict(type="settings", custom_bindings=False)
         ]
