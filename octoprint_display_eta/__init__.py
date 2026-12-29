@@ -2,7 +2,6 @@ import octoprint.plugin
 from octoprint.util import RepeatedTimer
 
 from datetime import datetime, timedelta
-import logging
 from babel import default_locale, localedata
 from babel.dates import format_datetime
 import flask
@@ -16,11 +15,6 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
                        octoprint.plugin.TemplatePlugin,
                        octoprint.plugin.SimpleApiPlugin,
                        octoprint.plugin.RestartNeedingPlugin,):
-
-    def __init__(self):
-        # This allows us to store and display our logs with the rest of the OctoPrint logs
-        self.logger = logging.getLogger('octoprint.plugins.display_eta')
-        return
 
     #######################
     # StartupPlugin Mixin #
@@ -81,33 +75,33 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
 
         # Check if the user has chosen a custom time string
         if (self._settings.get(["customTimeStringEnable"]) is True) and (len(self._settings.get(["customTimeString"])) > 0):
-            self.logger.debug('CTS = True')
+            self._logger.debug('CTS = True')
             self.CustomTimeFormat = self._settings.get(["customTimeString"])
         # Else check if the user has chosen to use 24hr time
         elif self._settings.get(["time24hr"]) is True:
-            self.logger.debug('24HR = True')
+            self._logger.debug('24HR = True')
             # See http://babel.pocoo.org/en/latest/dates.html#time-fields for details on the time format
             self.CustomTimeFormat = "HH:mm:ss"
         else:
-            self.logger.debug('24HR = False')
+            self._logger.debug('24HR = False')
             # See http://babel.pocoo.org/en/latest/dates.html#time-fields for details on the time format
             self.CustomTimeFormat = "hh:mm:ss a"
 
         # Check if the user has chosen to display the ETA on the printer LCD
         if self._settings.get(["displayOnPrinter"]) is True:
-            self.logger.debug('M117 = True')
+            self._logger.debug('M117 = True')
             self.doM117 = True
         else:
             self.doM117 = False
-            self.logger.debug('M117 = False')
+            self._logger.debug('M117 = False')
 
         self.doM117OnlyWhilstPrinting = self._settings.get(['m117OnlyWhilstPrinting'])
-        self.logger.debug('M117 only whilst printing: {}'.format(self.doM117OnlyWhilstPrinting))
+        self._logger.debug('M117 only whilst printing: {}'.format(self.doM117OnlyWhilstPrinting))
 
         # Check if the user has chosen to remove colons from the ETA displayed on the printer LCD
         if self._settings.get(["removeColons"]) is True:
             self.replaceColons = True
-            self.logger.debug('self.replaceColons = True')
+            self._logger.debug('self.replaceColons = True')
         else:
             self.replaceColons = False
 
@@ -137,24 +131,24 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     ########################
     # Function to be called by Octoprint on print progress
     def on_print_progress(self, storage, path, progress):
-        self.logger.debug('on_print_progress called')
+        self._logger.debug('on_print_progress called')
         # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
         self.calculate_eta()
-        self.logger.debug('reached end of on_print_progress')
+        self._logger.debug('reached end of on_print_progress')
 
     ############################
     # EventHandlerPlugin Mixin #
     ############################
     # Fucntion to be called by Octoprint when an event occurs
     def on_event(self, event, payload):
-        self.logger.debug('event is {}'.format(event))
+        self._logger.debug('event is {}'.format(event))
         # Check if the event is PrintStarted or PrintResumed
         if (
             event == octoprint.events.Events.PRINT_STARTED
             or event == octoprint.events.Events.PRINT_RESUMED
             or event == octoprint.events.Events.FILE_SELECTED
         ):
-            self.logger.debug('event is PrintStarted or PrintResumed. Calling calculate_eta')
+            self._logger.debug('event is PrintStarted or PrintResumed. Calling calculate_eta')
             # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
             self.calculate_eta()
             # Stop the timer
@@ -168,7 +162,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
                 self.timer = RepeatedTimer(self.update_interval, DisplayETAPlugin.calculate_eta, args=[self], run_first=True,)
             # Start the timer
             self.timer.start()
-            self.logger.debug('reached end of on_event')
+            self._logger.debug('reached end of on_event')
         # If the event starts with Print but isn't PrintStarted or PrintResumed
         elif (
             event == octoprint.events.Events.PRINT_PAUSED
@@ -176,7 +170,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             or event == octoprint.events.Events.PRINT_FAILED
             or event == octoprint.events.Events.PRINT_DONE
         ):
-            self.logger.debug('not printing event received')
+            self._logger.debug('not printing event received')
             # Stop the timer
             self.timer.cancel()
             # Set the current ETA to "-"
@@ -250,13 +244,13 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     ####################
     # Function to calculate and update the ETA
     def calculate_eta(self, do_update_eta=True):
-        self.logger.debug('calculate_eta called')
+        self._logger.debug('calculate_eta called')
         # Get the current printer data, which should include the time left for the current print
         current_data = self._printer.get_current_data()
         job_data = self._printer.get_current_job()
         # Check if the time left for the current print is included in the data returned
 
-        self.logger.debug(current_data)
+        self._logger.debug(current_data)
 
         time_left = job_data["estimatedPrintTime"]
 
@@ -264,7 +258,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             time_left = current_data["progress"]["printTimeLeft"]
 
         if not time_left:
-            self.logger.debug('failed to find valid time left')
+            self._logger.debug('failed to find valid time left')
             return "-"
 
         # Get the current time and date
@@ -273,7 +267,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         finish_time = current_time + timedelta(0, time_left)
         # Format the time according to the users choice (either 12hr / 24hr time or custom time string)
         strtime = format_datetime(finish_time, format=self.CustomTimeFormat, locale=self._settings.get(['locale']))
-        self.logger.debug('strtime = ' + strtime)
+        self._logger.debug('strtime = ' + strtime)
         # Create an empty string to store the finish date for the print
         strdate = ""
         # Check if the print will finish today
@@ -286,7 +280,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             else:
                 # Set strdate to the finish date for the print
                 strtime = " " + format_datetime(finish_time, format="EEE d", locale=self._settings.get(['locale']))
-        self.logger.debug('reached end of calculate_eta')
+        self._logger.debug('reached end of calculate_eta')
 
         # Join strtime and strdate and store it as eta_string
         self.eta_string = strtime + strdate
