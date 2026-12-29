@@ -68,7 +68,11 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             updateInterval=10.0,
             customTimeStringEnable=False,
             customTimeString="hh:mm:ss a",
-            locale=default_locale('LC_TIME') if len(default_locale('LC_TIME')) > 0 and (default_locale('LC_TIME') in localedata.locale_identifiers()) else "en_US"
+            locale=(
+                default_locale('LC_TIME')
+                if len(default_locale('LC_TIME')) > 0 and (default_locale('LC_TIME') in localedata.locale_identifiers())
+                else "en_US"
+            )
         )
 
     # Function to run when the settings are saved
@@ -146,7 +150,11 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     def on_event(self, event, payload):
         self.logger.debug('event is {}'.format(event))
         # Check if the event is PrintStarted or PrintResumed
-        if event == octoprint.events.Events.PRINT_STARTED or event == octoprint.events.Events.PRINT_RESUMED or event == octoprint.events.Events.FILE_SELECTED:
+        if (
+            event == octoprint.events.Events.PRINT_STARTED
+            or event == octoprint.events.Events.PRINT_RESUMED
+            or event == octoprint.events.Events.FILE_SELECTED
+        ):
             self.logger.debug('event is PrintStarted or PrintResumed. Calling calculate_eta')
             # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
             self.calculate_eta()
@@ -155,7 +163,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             # Get the updateInterval from the settings
             self.update_interval = self._settings.get(['updateInterval'])
             # Redefine the timer with the new updateInterval
-            if(event == octoprint.events.Events.FILE_SELECTED):
+            if event == octoprint.events.Events.FILE_SELECTED:
                 self.timer = RepeatedTimer(1, DisplayETAPlugin.calculate_eta, args=[self], run_first=True,)
             else:
                 self.timer = RepeatedTimer(self.update_interval, DisplayETAPlugin.calculate_eta, args=[self], run_first=True,)
@@ -163,7 +171,12 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             self.timer.start()
             self.logger.debug('reached end of on_event')
         # If the event starts with Print but isn't PrintStarted or PrintResumed
-        elif event == octoprint.events.Events.PRINT_PAUSED or event == octoprint.events.Events.PRINT_CANCELLED or event == octoprint.events.Events.PRINT_FAILED or event == octoprint.events.Events.PRINT_DONE:
+        elif (
+            event == octoprint.events.Events.PRINT_PAUSED
+            or event == octoprint.events.Events.PRINT_CANCELLED
+            or event == octoprint.events.Events.PRINT_FAILED
+            or event == octoprint.events.Events.PRINT_DONE
+        ):
             self.logger.debug('not printing event received')
             # Stop the timer
             self.timer.cancel()
@@ -172,7 +185,6 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             # Push the ETA to the Web UI and printer LCD
             self.update_eta()
 
-        
     #########################
     # SimpleApiPlugin Mixin #
     #########################
@@ -261,7 +273,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
         # Add the time left for the current print to the current time and date
         finish_time = current_time + timedelta(0, time_left)
         # Format the time according to the users choice (either 12hr / 24hr time or custom time string)
-        strtime = format_datetime(finish_time, format = self.CustomTimeFormat, locale = self._settings.get(['locale']))
+        strtime = format_datetime(finish_time, format=self.CustomTimeFormat, locale=self._settings.get(['locale']))
         self.logger.debug('strtime = ' + strtime)
         # Create an empty string to store the finish date for the print
         strdate = ""
@@ -274,7 +286,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
             # If the print will finish after tomorrow
             else:
                 # Set strdate to the finish date for the print
-                strtime = " " + format_datetime(finish_time, format = "EEE d", locale = self._settings.get(['locale']))
+                strtime = " " + format_datetime(finish_time, format="EEE d", locale=self._settings.get(['locale']))
         self.logger.debug('reached end of calculate_eta')
 
         # Join strtime and strdate and store it as eta_string

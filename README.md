@@ -45,3 +45,12 @@ Please ensure that you follow the style of the code (use spaces not tabs, etc)<b
 Please include descriptive comments to assist others to understand your changes<br/>
 For now, all code must be backwards compatible with Python 2, unless you can provide a _very_ compelling reason to drop Python 2 support.<br/>
 Please open an issue to discuss what you feature(s) you want to add / bug(s) you want to fix _before_ working on them, as this avoids 2 people submitting a PR for the same feature/bug.
+
+## Linting
+
+```bash
+# Python
+flake8 --ignore=W292,W503 --max-line-length=127 --exclude=.git,.venv,venv,ENV,__pycache__ --show-source --statistics .
+# JavaScript (syntax check)
+find . -type f -name '*.js' -not -path '*/.venv/*' -print0 | xargs -0 -n 1 node --check
+```
