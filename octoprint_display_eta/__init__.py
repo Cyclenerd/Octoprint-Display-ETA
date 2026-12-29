@@ -1,3 +1,4 @@
+import threading
 import octoprint.plugin
 from octoprint.util import RepeatedTimer
 
@@ -16,6 +17,11 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
                        octoprint.plugin.SimpleApiPlugin,
                        octoprint.plugin.RestartNeedingPlugin,):
 
+    def __init__(self):
+        self._eta_lock = threading.RLock()
+        self.eta_string = "-"
+        self.print_finished = False
+
     #######################
     # StartupPlugin Mixin #
     #######################
@@ -23,6 +29,7 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     def on_after_startup(self):
         # Create a string to store the latest ETA
         self.eta_string = "-"
+        self.print_finished = False
 
         # Check if the user has chosen to display the ETA on the printer LCD
         self.doM117 = self._settings.get(['displayOnPrinter'])
@@ -134,6 +141,9 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     # Function to be called by OctoPrint on print progress
     def on_print_progress(self, storage, path, progress):
         self._logger.debug('on_print_progress called')
+        if self.print_finished:
+            self._logger.debug('ignoring print progress after print finished')
+            return
         # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
         self.calculate_eta()
         self._logger.debug('reached end of on_print_progress')
@@ -144,41 +154,59 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     # Function to be called by OctoPrint when an event occurs
     def on_event(self, event, payload):
         self._logger.debug('event is {}'.format(event))
-        # Check if the event is PrintStarted or PrintResumed
+        if event == octoprint.events.Events.CLIENT_AUTHED:
+            self._plugin_manager.send_plugin_message(self._identifier, dict(eta_string=self.eta_string))
+            return
+        # Check if the event is PrintStarted, PrintResumed, or FileSelected
         if (
             event == octoprint.events.Events.PRINT_STARTED
             or event == octoprint.events.Events.PRINT_RESUMED
             or event == octoprint.events.Events.FILE_SELECTED
         ):
-            self._logger.debug('event is PrintStarted or PrintResumed. Calling calculate_eta')
-            # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
-            self.calculate_eta()
-            # Stop the timer
-            self.timer.cancel()
-            # Get the updateInterval from the settings
-            self.update_interval = self._settings.get(['updateInterval'])
-            # Redefine the timer with the new updateInterval
-            if event == octoprint.events.Events.FILE_SELECTED:
-                self.timer = RepeatedTimer(1, DisplayETAPlugin.calculate_eta, args=[self], run_first=True,)
-            else:
-                self.timer = RepeatedTimer(self.update_interval, DisplayETAPlugin.calculate_eta, args=[self], run_first=True,)
-            # Start the timer
-            self.timer.start()
+            self._logger.debug('event is PrintStarted, PrintResumed, or FileSelected. Calling calculate_eta')
+            with self._eta_lock:
+                self.print_finished = False
+                # Stop the timer
+                self.timer.cancel()
+                # Calculate the ETA and push it to the Web UI and printer LCD (if enabled)
+                self.calculate_eta()
+                # Get the updateInterval from the settings
+                self.update_interval = self._settings.get(['updateInterval'])
+                # Redefine the timer with the new updateInterval
+                if event == octoprint.events.Events.FILE_SELECTED:
+                    interval = 1
+                else:
+                    interval = self.update_interval
+                self.timer = RepeatedTimer(interval, DisplayETAPlugin.calculate_eta, args=[self], run_first=True)
+                # Start the timer
+                self.timer.start()
             self._logger.debug('reached end of on_event')
-        # If the event starts with Print but isn't PrintStarted or PrintResumed
+        elif event == octoprint.events.Events.PRINT_DONE:
+            self._logger.debug('print done event received')
+            with self._eta_lock:
+                # Stop the timer
+                self.timer.cancel()
+                self.print_finished = True
+                finish_time = datetime.today()
+                self.eta_string = self._format_eta(finish_time, finish_time)
+                # Push the finish time to the Web UI and printer LCD
+                self.update_eta()
+        # If the event stops printing without finishing or deselects the file
         elif (
             event == octoprint.events.Events.PRINT_PAUSED
             or event == octoprint.events.Events.PRINT_CANCELLED
             or event == octoprint.events.Events.PRINT_FAILED
-            or event == octoprint.events.Events.PRINT_DONE
+            or event == octoprint.events.Events.FILE_DESELECTED
         ):
             self._logger.debug('not printing event received')
-            # Stop the timer
-            self.timer.cancel()
-            # Set the current ETA to "-"
-            self.eta_string = "-"
-            # Push the ETA to the Web UI and printer LCD
-            self.update_eta()
+            with self._eta_lock:
+                # Stop the timer
+                self.timer.cancel()
+                self.print_finished = False
+                # Set the current ETA to "-"
+                self.eta_string = "-"
+                # Push the ETA to the Web UI and printer LCD
+                self.update_eta()
 
     #########################
     # SimpleApiPlugin Mixin #
@@ -247,52 +275,63 @@ class DisplayETAPlugin(octoprint.plugin.AssetPlugin,
     ####################
     # Custom functions #
     ####################
-    # Function to calculate and update the ETA
-    def calculate_eta(self, do_update_eta=True):
-        self._logger.debug('calculate_eta called')
-        # Get the current printer data, which should include the time left for the current print
-        current_data = self._printer.get_current_data()
-        job_data = self._printer.get_current_job()
-        # Check if the time left for the current print is included in the data returned
-
-        self._logger.debug(current_data)
-
-        time_left = job_data["estimatedPrintTime"]
-
-        if current_data["progress"]["printTimeLeft"]:
-            time_left = current_data["progress"]["printTimeLeft"]
-
-        if not time_left:
-            self._logger.debug('failed to find valid time left')
-            return "-"
-
-        # Get the current time and date
-        current_time = datetime.today()
-        # Add the time left for the current print to the current time and date
-        finish_time = current_time + timedelta(0, time_left)
+    def _format_eta(self, finish_time, current_time=None):
+        if current_time is None:
+            current_time = datetime.today()
+        locale = self._settings.get(['locale'])
         # Format the time according to the user's choice (either 12hr / 24hr time or custom time string)
-        strtime = format_datetime(finish_time, format=self.CustomTimeFormat, locale=self._settings.get(['locale']))
+        strtime = format_datetime(finish_time, format=self.CustomTimeFormat, locale=locale)
         self._logger.debug('strtime = ' + strtime)
         # Create an empty string to store the finish date for the print
         strdate = ""
-        # Check if the print will finish today
-        if finish_time.day > current_time.day:
+        day_diff = (finish_time.date() - current_time.date()).days
+        if day_diff == 1:
             # If the print will finish tomorrow
-            if finish_time.day == current_time.day + 1:
-                # Set strdate to Tomorrow
-                strdate = " Tomorrow"
+            strdate = " Tomorrow"
+        elif day_diff > 1:
             # If the print will finish after tomorrow
-            else:
-                # Set strdate to the finish date for the print
-                strtime = " " + format_datetime(finish_time, format="EEE d", locale=self._settings.get(['locale']))
-        self._logger.debug('reached end of calculate_eta')
+            strdate = " " + format_datetime(finish_time, format="EEE d", locale=locale)
+        return strtime + strdate
 
-        # Join strtime and strdate and store it as eta_string
-        self.eta_string = strtime + strdate
-        if do_update_eta is True:
-            # Push the ETA to the Web UI and printer LCD (if enabled)
-            self.update_eta()
-        return
+    # Function to calculate and update the ETA
+    def calculate_eta(self, do_update_eta=True):
+        self._logger.debug('calculate_eta called')
+        with self._eta_lock:
+            if self.print_finished:
+                self._logger.debug('print already finished, preserving finish time')
+                return
+
+            # Get the current printer data, which should include the time left for the current print
+            current_data = self._printer.get_current_data()
+            job_data = self._printer.get_current_job()
+            # Check if the time left for the current print is included in the data returned
+
+            self._logger.debug(current_data)
+
+            progress_data = current_data.get("progress") or {}
+            print_time_left = progress_data.get("printTimeLeft")
+
+            if print_time_left is not None:
+                time_left = print_time_left
+            else:
+                time_left = job_data.get("estimatedPrintTime") or None
+
+            if time_left is None:
+                self._logger.debug('failed to find valid time left')
+                return "-"
+
+            # Get the current time and date
+            current_time = datetime.today()
+            # Add the time left for the current print to the current time and date
+            finish_time = current_time + timedelta(0, time_left)
+            # Join formatted time and date and store it as eta_string
+            self.eta_string = self._format_eta(finish_time, current_time)
+            self._logger.debug('reached end of calculate_eta')
+
+            if do_update_eta is True:
+                # Push the ETA to the Web UI and printer LCD (if enabled)
+                self.update_eta()
+            return
 
     # Function to push the current ETA to the Web UI and printer LCD (if enabled)
     def update_eta(self):
