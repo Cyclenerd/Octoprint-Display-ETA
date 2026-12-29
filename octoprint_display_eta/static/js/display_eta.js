@@ -1,8 +1,7 @@
 $(function() {
-    function ETAModel(parameters) {
+    function ETAModel() {
         var self = this;
         self.ETA = ko.observable("-");
-		self.settings = parameters[0];
         self.onBeforeBinding = function() {
             var element = $("#state").find(".accordion-inner .progress");
             if (element.length) {
@@ -18,7 +17,7 @@ $(function() {
 
     OCTOPRINT_VIEWMODELS.push({
         construct: ETAModel,
-        dependencies: ["printerStateViewModel", "settingsViewModel"],
+        dependencies: [],
         elements: ["#ETA_string"]
     });
 });
