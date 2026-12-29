@@ -15,7 +15,7 @@ plugin_package = "octoprint_display_eta"
 plugin_name = "OctoPrint Display ETA"
 
 # The plugin's version. Can be overwritten within OctoPrint's internal data via __plugin_version__ in the plugin module
-plugin_version = "2.2.0"
+plugin_version = "2.2.1"
 
 # The plugin's description. Can be overwritten within OctoPrint's internal data via __plugin_description__ in the plugin
 # module
@@ -28,7 +28,7 @@ plugin_author = "Alex Verrico"
 plugin_author_email = "contact@alexverrico.com"
 
 # The plugin's homepage URL. Can be overwritten within OctoPrint's internal data via __plugin_url__ in the plugin module
-plugin_url = "https://github.com/AlexVerrico/Octoprint-Display-ETA"
+plugin_url = "https://github.com/Cyclenerd/Octoprint-Display-ETA"
 
 # The plugin's license. Can be overwritten within OctoPrint's internal data via __plugin_license__ in the plugin module
 plugin_license = "AGPLv3"
